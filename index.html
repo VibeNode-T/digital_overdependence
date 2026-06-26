@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>디지털 과의존 예방 - 시화중학교 1학년 정보</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --surface-0: #f1efe8; --surface-1: #f5f5f2; --surface-2: #ffffff;
+    --text-primary: #1a1a18; --text-secondary: #5f5e5a; --text-muted: #888780;
+    --border: rgba(0,0,0,0.1); --border-strong: rgba(0,0,0,0.18);
+    --border-accent: #185fa5; --border-success: #3b6d11; --border-warning: #854f0b; --border-danger: #a32d2d;
+    --fill-accent: #378add; --on-accent: #ffffff;
+    --bg-accent: #e6f1fb; --text-accent: #185fa5;
+    --bg-success: #eaf3de; --text-success: #3b6d11;
+    --bg-warning: #faeeda; --text-warning: #854f0b;
+    --bg-danger: #fcebeb; --text-danger: #a32d2d;
+    --radius: 8px;
+    --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --surface-0: #2c2c2a; --surface-1: #3a3a38; --surface-2: #444441;
+      --text-primary: #f1efe8; --text-secondary: #b4b2a9; --text-muted: #888780;
+      --border: rgba(255,255,255,0.1); --border-strong: rgba(255,255,255,0.18);
+      --fill-accent: #378add; --on-accent: #ffffff;
+      --bg-accent: #0c447c; --text-accent: #85b7eb;
+      --bg-success: #27500a; --text-success: #c0dd97;
+      --bg-warning: #633806; --text-warning: #fac775;
+      --bg-danger: #791f1f; --text-danger: #f7c1c1;
+    }
+  }
+  body { font-family: var(--font-sans); background: var(--surface-0); color: var(--text-primary); min-height: 100vh; }
+  .app { max-width: 480px; margin: 0 auto; padding: 0.75rem; }
+
+  /* Tab bar */
+  .tab-bar { display: flex; gap: 6px; margin-bottom: 1rem; background: var(--surface-1); border-radius: var(--radius); padding: 4px; }
+  .tab { flex: 1; padding: 8px 4px; border: none; background: transparent; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--text-secondary); cursor: pointer; transition: all 0.15s; touch-action: manipulation; font-family: var(--font-sans); }
+  .tab.active { background: var(--surface-2); color: var(--text-primary); border: 0.5px solid var(--border); }
+
+  /* Screens */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* Cards */
+  .card { background: var(--surface-2); border: 0.5px solid var(--border); border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: 0.75rem; }
+  .section-title { font-size: 16px; font-weight: 500; color: var(--text-primary); margin-bottom: 0.5rem; }
+  .muted { font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+
+  /* Progress */
+  .progress-bar { height: 6px; background: var(--surface-1); border-radius: 3px; overflow: hidden; margin: 0.5rem 0; }
+  .progress-fill { height: 100%; background: var(--fill-accent); border-radius: 3px; transition: width 0.3s ease; }
+
+  /* Quiz */
+  .hint-box { background: var(--bg-accent); border-left: 3px solid var(--border-accent); border-radius: 0 var(--radius) var(--radius) 0; padding: 10px 12px; margin-bottom: 1rem; }
+  .hint-text { font-size: 13px; color: var(--text-accent); line-height: 1.6; }
+  .consonants { font-size: 22px; font-weight: 500; color: var(--text-primary); letter-spacing: 8px; margin: 0.5rem 0 1rem; text-align: center; }
+  .answer-input { width: 100%; padding: 10px 12px; border: 0.5px solid var(--border-strong); border-radius: var(--radius); font-size: 15px; color: var(--text-primary); background: var(--surface-2); margin-bottom: 0.5rem; font-family: var(--font-sans); }
+  .answer-input:focus { outline: none; border-color: var(--border-accent); }
+  .btn-row { display: flex; gap: 8px; }
+  .btn { flex: 1; padding: 10px; border-radius: var(--radius); font-size: 14px; font-weight: 500; cursor: pointer; touch-action: manipulation; transition: all 0.12s; border: 0.5px solid var(--border-strong); background: transparent; color: var(--text-primary); font-family: var(--font-sans); }
+  .btn:active { transform: scale(0.97); }
+  .btn.primary { background: var(--fill-accent); border-color: var(--fill-accent); color: var(--on-accent); }
+  .btn.full { width: 100%; }
+  .result-badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 500; margin-bottom: 0.5rem; }
+  .correct { background: var(--bg-success); color: var(--text-success); }
+  .wrong { background: var(--bg-danger); color: var(--text-danger); }
+  .answer-reveal { font-size: 15px; font-weight: 500; color: var(--text-primary); margin: 0.25rem 0; }
+
+  /* Score */
+  .score-circle { width: 90px; height: 90px; border-radius: 50%; background: var(--bg-accent); border: 3px solid var(--border-accent); display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto 1rem; }
+  .score-num { font-size: 28px; font-weight: 500; color: var(--text-accent); }
+  .score-total { font-size: 12px; color: var(--text-secondary); }
+
+  /* Diagnosis */
+  .diag-q { font-size: 14px; font-weight: 500; color: var(--text-primary); margin-bottom: 0.75rem; line-height: 1.5; }
+  .diag-btns { display: flex; gap: 8px; margin-bottom: 0.75rem; }
+  .diag-btn { flex: 1; padding: 12px; border-radius: var(--radius); font-size: 15px; font-weight: 500; cursor: pointer; border: 0.5px solid var(--border-strong); background: var(--surface-1); color: var(--text-secondary); transition: all 0.12s; touch-action: manipulation; font-family: var(--font-sans); }
+  .diag-btn:active { transform: scale(0.97); }
+  .diag-result-card { border-radius: 12px; padding: 1.25rem; margin-top: 0.5rem; text-align: center; }
+  .diag-result-card.safe { background: var(--bg-success); border: 0.5px solid var(--border-success); }
+  .diag-result-card.warning { background: var(--bg-warning); border: 0.5px solid var(--border-warning); }
+  .diag-result-card.danger { background: var(--bg-danger); border: 0.5px solid var(--border-danger); }
+  .diag-result-title { font-size: 18px; font-weight: 500; margin-bottom: 0.5rem; }
+  .diag-result-card.safe .diag-result-title { color: var(--text-success); }
+  .diag-result-card.warning .diag-result-title { color: var(--text-warning); }
+  .diag-result-card.danger .diag-result-title { color: var(--text-danger); }
+  .diag-result-desc { font-size: 13px; line-height: 1.6; }
+  .diag-result-card.safe .diag-result-desc { color: var(--text-success); }
+  .diag-result-card.warning .diag-result-desc { color: var(--text-warning); }
+  .diag-result-card.danger .diag-result-desc { color: var(--text-danger); }
+
+  /* Concept */
+  .concept-section { margin-bottom: 1rem; }
+  .concept-header { display: flex; align-items: center; gap: 10px; padding: 0.75rem 1rem; background: var(--surface-2); border: 0.5px solid var(--border); border-radius: 12px; cursor: pointer; touch-action: manipulation; transition: background 0.12s; user-select: none; }
+  .concept-header:active { background: var(--surface-1); }
+  .concept-icon { font-size: 22px; min-width: 32px; text-align: center; }
+  .concept-header-text { flex: 1; }
+  .concept-title { font-size: 14px; font-weight: 500; color: var(--text-primary); }
+  .concept-subtitle { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+  .concept-chevron { font-size: 18px; color: var(--text-muted); transition: transform 0.2s; }
+  .concept-body { display: none; background: var(--surface-1); border: 0.5px solid var(--border); border-top: none; border-radius: 0 0 12px 12px; padding: 0.875rem 1rem; }
+  .concept-body.open { display: block; }
+  .concept-header.open { border-radius: 12px 12px 0 0; }
+  .concept-header.open .concept-chevron { transform: rotate(180deg); }
+  .concept-desc { font-size: 13px; color: var(--text-secondary); line-height: 1.65; margin-bottom: 0.5rem; }
+  .concept-tag { display: inline-block; padding: 3px 8px; border-radius: 20px; font-size: 11px; font-weight: 500; margin: 2px; }
+  .tag-danger { background: var(--bg-danger); color: var(--text-danger); }
+  .tag-warning { background: var(--bg-warning); color: var(--text-warning); }
+  .tag-info { background: var(--bg-accent); color: var(--text-accent); }
+  .tag-success { background: var(--bg-success); color: var(--text-success); }
+  .info-box { background: var(--bg-accent); border-left: 3px solid var(--border-accent); border-radius: 0 var(--radius) var(--radius) 0; padding: 8px 10px; margin-top: 0.5rem; font-size: 12px; color: var(--text-accent); line-height: 1.55; }
+  .stat-row { display: flex; gap: 8px; margin: 0.5rem 0; }
+  .stat-pill { flex: 1; background: var(--surface-2); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 8px; text-align: center; }
+  .stat-pill-num { font-size: 18px; font-weight: 500; color: var(--text-accent); }
+  .stat-pill-label { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+
+  /* Stroop */
+  .timer-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; }
+  .timer-display { font-size: 28px; font-weight: 500; color: var(--text-accent); }
+  .color-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0.75rem 0; }
+  .color-btn { padding: 14px 8px; border: none; border-radius: var(--radius); font-size: 15px; font-weight: 500; cursor: pointer; touch-action: manipulation; transition: all 0.12s; color: white; font-family: var(--font-sans); }
+  .color-btn:active { transform: scale(0.95); }
+  .stroop-stats { display: flex; gap: 12px; justify-content: center; margin-bottom: 1rem; }
+  .stroop-stat { text-align: center; }
+  .stroop-stat-num { font-size: 28px; font-weight: 500; }
+  .stroop-stat-label { font-size: 12px; color: var(--text-secondary); }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Header -->
+  <div style="text-align:center; padding: 1rem 0 0.75rem;">
+    <div style="font-size:20px; font-weight:500; color:var(--text-primary);">📱 디지털 과의존 예방</div>
+    <div class="muted" style="font-size:12px; margin-top:4px;">시화중학교 1학년 정보 학습</div>
+  </div>
+
+  <!-- Tab bar -->
+  <div class="tab-bar">
+    <button class="tab active" onclick="showTab('concept', this)">개념 학습</button>
+    <button class="tab" onclick="showTab('quiz', this)">용어 퀴즈</button>
+    <button class="tab" onclick="showTab('diag', this)">자가 진단</button>
+    <button class="tab" onclick="showTab('stroop', this)">스트룹</button>
+  </div>
+
+  <!-- ======================== CONCEPT SCREEN ======================== -->
+  <div id="screen-concept" class="screen active">
+
+    <!-- 개요 카드 -->
+    <div class="card" style="text-align:center; padding: 1.25rem;">
+      <div style="font-size:40px; margin-bottom:0.5rem;">📵</div>
+      <div class="section-title" style="margin-bottom:0.4rem;">디지털 과의존이란?</div>
+      <div class="muted">스마트폰·인터넷·게임 등 디지털 기기를 지나치게 많이 사용하여 일상생활에 심각한 문제가 생기는 상태를 말해요.</div>
+      <div class="stat-row" style="margin-top:1rem;">
+        <div class="stat-pill"><div class="stat-pill-num">3가지</div><div class="stat-pill-label">과의존 유형</div></div>
+        <div class="stat-pill"><div class="stat-pill-num">15개</div><div class="stat-pill-label">주요 증상</div></div>
+        <div class="stat-pill"><div class="stat-pill-num">3단계</div><div class="stat-pill-label">위험 수준</div></div>
+      </div>
+    </div>
+
+    <!-- 과의존 3단계 -->
+    <div class="card">
+      <div class="section-title" style="margin-bottom:0.75rem;">과의존 위험 3단계</div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <div style="display:flex; gap:10px; align-items:flex-start;">
+          <div style="min-width:36px; height:36px; border-radius:50%; background:var(--bg-success); display:flex; align-items:center; justify-content:center; font-size:16px;">😊</div>
+          <div>
+            <div style="font-size:13px; font-weight:500; color:var(--text-success);">일반 사용자</div>
+            <div class="muted" style="font-size:12px;">디지털 기기를 적절히 조절하며 사용하는 단계</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; align-items:flex-start;">
+          <div style="min-width:36px; height:36px; border-radius:50%; background:var(--bg-warning); display:flex; align-items:center; justify-content:center; font-size:16px;">⚠️</div>
+          <div>
+            <div style="font-size:13px; font-weight:500; color:var(--text-warning);">잠재적 위험 사용자</div>
+            <div class="muted" style="font-size:12px;">과의존 경향이 있어 주의가 필요한 단계</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; align-items:flex-start;">
+          <div style="min-width:36px; height:36px; border-radius:50%; background:var(--bg-danger); display:flex; align-items:center; justify-content:center; font-size:16px;">🚨</div>
+          <div>
+            <div style="font-size:13px; font-weight:500; color:var(--text-danger);">고위험 사용자</div>
+            <div class="muted" style="font-size:12px;">일상생활에 심각한 문제가 발생하는 단계</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 아코디언 개념들 -->
+    <div style="font-size:13px; font-weight:500; color:var(--text-secondary); margin: 0.25rem 0 0.5rem 0.25rem;">신체적 증상 — 터치해서 펼쳐보세요</div>
+
+    <div class="concept-section">
+      <div class="concept-header" onclick="toggleConcept(this)">
+        <div class="concept-icon">🦴</div>
+        <div class="concept-header-text">
+          <div class="concept-title">거북목증후군</div>
+          <div class="concept-subtitle">스마트폰을 내려다볼 때 발생</div>
+        </div>
+        <div class="concept-chevron">›</div>
+      </div>
+      <div class="concept-body">
+        <div class="concept-desc">고개가 1cm 앞으로 빠질 때마다 목뼈에 2~3kg의 무게가 추가로 실립니다. 심하면 15kg까지 무게가 실려 <strong>두통과 허리통증</strong>을 유발합니다.</div>
+        <div><span class="concept-tag tag-danger">두통</span><span class="concept-tag tag-danger">허리통증</span><span class="concept-tag tag-warning">목 통증</span></div>
+        <div class="info-box">💡 30분마다 목 스트레칭을 하고, 스마트폰을 눈높이로 들어올려 사용하세요.</div>
+      </div>
+    </div>
+
+    <div class="concept-section">
+      <div class="concept-header" onclick="toggleConcept(this)">
+        <div class="concept-icon">✋</div>
+        <div class="concept-header-text">
+          <div class="concept-title">손목터널증후군</div>
+          <div class="concept-subtitle">손저림·마비 유발</div>
+        </div>
+        <div class="concept-chevron">›</div>
+      </div>
+      <div class="concept-body">
+        <div class="concept-desc">손목 안쪽 <strong>수근관</strong>이 좁아져 신경이 인대에 눌리면서 손저림과 일시적 마비현상이 나타납니다. 스마트폰을 오래 사용할수록 위험이 높아집니다.</div>
+        <div><span class="concept-tag tag-danger">손저림</span><span class="concept-tag tag-danger">마비</span><span class="concept-tag tag-warning">손목 통증</span></div>
+        <div class="info-box">💡 스마트폰 사용 후 손목을 원을 그리듯 돌려주는 스트레칭이 도움이 돼요.</div>
+      </div>
+    </div>
+
+    <div class="concept-section">
+      <div class="concept-header" onclick="toggleConcept(this)">
+        <div class="concept-icon">👁️</div>
+        <div class="concept-header-text">
+          <div class="concept-title">안구건조증</div>
+          <div class="concept-subtitle">눈 깜박임 감소로 발생</div>
+        </div>
+        <div class="concept-chevron">›</div>
+      </div>
+      <div class="concept-body">
+        <div class="concept-desc">평소 분당 15~20회인 눈 깜박임이 스마트폰 사용 중에는 <strong>분당 6회</strong>로 줄어듭니다. 눈이 뻑뻑해지고 시력의 질이 떨어져 침침하게 보이는 현상이 나타납니다.</div>
+        <div><span class="concept-tag tag-danger">눈 뻑뻑함</span><span class="concept-tag tag-warning">시력 저하</span><span class="concept-tag tag-warning">충혈</span></div>
+        <div class="info-box">💡 20-20-20 규칙: 20분마다 20피트(6m) 거리의 물체를 20초간 바라보세요.</div>
+      </div>
+    </div>
+
+    <div class="concept-section">
+      <div class="concept-header" onclick="toggleConcept(this)">
+        <div class="concept-icon">🌙</div>
+        <div class="concept-header-text">
+          <div class="concept-title">블루라이트와 수면 장애</div>
+          <div class="concept-subtitle">멜라토닌 분비 억제</div>
+        </div>
+        <div class="concept-chevron">›</div>
+      </div>
+      <div class="concept-body">
+        <div class="concept-desc">스마트폰 화면의 <strong>블루라이트(청색광)</strong>는 수면유도 호르몬인 멜라토닌의 분비를 억제합니다. 자기 전 스마트폰 사용은 뇌에 태양을 들이대는 것과 같습니다.</div>
+        <div><span class="concept-tag tag-danger">수면 장애</span><span class="concept-tag tag-warning">피로감</span><span class="concept-tag tag-warning">집중력 저하</span></div>
+        <div class="info-box">💡 취침 1시간 전부터 스마트폰을 멀리 두거나, 야간 모드(블루라이트 차단)를 켜세요.</div>
+      </div>
+    </div>
+
+    <div style="font-size:13px; font-weight:500; color:var(--text-secondary); margin: 0.75rem 0 0.5rem 0.25rem;">뇌·심리적 증상</div>
+
+    <div class="concept-section">
+      <div class="concept-header" onclick="toggleConcept(this)">
+        <div class="concept-icon">🍿</div>
+        <div class="concept-header-text">
+          <div class="concept-title">팝콘브레인</div>
+          <div class="concept-subtitle">강한 자극에만 반응하는 뇌</div>
+        </div>
+        <div class="concept-chevron">›</div>
+      </div>
+      <div class="concept-body">
+        <div class="concept-desc">빠르고 강한 디지털 자극에 익숙해져, 현실 세계의 느리고 약한 자극에는 반응하지 않게 되는 상태입니다. 수업 집중, 대화, 독서가 어려워집니다.</div>
+        <div><span class="concept-tag tag-danger">주의력 저하</span><span class="concept-tag tag-danger">무감각</span><span class="concept-tag tag-warning">현실 무관심</span></div>
+        <div class="info-box">💡 책 읽기, 산책, 그림 그리기 등 느린 활동으로 뇌를 균형 있게 자극하세요.</div>
+      </div>
+    </div>
+
+    <div class="concept-section">
+      <div class="concept-header" onclick="toggleConcept(this)">
+        <div class="concept-icon">🧠</div>
+        <div class="concept-header-text">
+          <div class="concept-title">디지털 치매</div>
+          <div class="concept-subtitle">기억력·계산력 저하</div>
+        </div>
+        <div class="concept-chevron">›</div>
+      </div>
+      <div class="concept-body">
+        <div class="concept-desc">스마트폰에 모든 정보를 저장하다 보니 스스로 기억하려는 노력이 줄어들어 <strong>기억력과 계산 능력이 크게 떨어지는</strong> 현상입니다. 가족 전화번호가 생각나지 않는 것이 대표적 예시입니다.</div>
+        <div><span class="concept-tag tag-danger">기억력 저하</span><span class="concept-tag tag-danger">계산력 저하</span><span class="concept-tag tag-warning">집중력 감소</span></div>
+        <div class="info-box">💡 전화번호 외우기, 암산하기 등 뇌를 직접 사용하는 연습을 꾸준히 하세요.</div>
+      </div>
+    </div>
+
+    <div class="concept-section">
+      <div class="concept-header" onclick="toggleConcept(this)">
+        <div class="concept-icon">📳</div>
+        <div class="concept-header-text">
+          <div class="concept-title">노모포비아 · 유령진동증후군</div>
+          <div class="concept-subtitle">폰 없으면 불안, 없는 진동 느낌</div>
+        </div>
+        <div class="concept-chevron">›</div>
+      </div>
+      <div class="concept-body">
+        <div class="concept-desc"><strong>노모포비아(Nomophobia)</strong>는 휴대전화가 없을 때 초조함·불안감·공포감을 느끼는 증상입니다. <strong>유령진동증후군</strong>은 전화나 문자가 오지 않았는데도 진동을 느끼는 현상으로, 과의존이 심화될수록 자주 나타납니다.</div>
+        <div><span class="concept-tag tag-danger">불안감</span><span class="concept-tag tag-danger">공포감</span><span class="concept-tag tag-warning">환각 진동</span></div>
+        <div class="info-box">💡 하루 30분씩 '폰 없는 시간'을 의도적으로 만들어 연습해보세요.</div>
+      </div>
+    </div>
+
+    <div style="font-size:13px; font-weight:500; color:var(--text-secondary); margin: 0.75rem 0 0.5rem 0.25rem;">사회적 증상</div>
+
+    <div class="concept-section">
+      <div class="concept-header" onclick="toggleConcept(this)">
+        <div class="concept-icon">🧟</div>
+        <div class="concept-header-text">
+          <div class="concept-title">스몸비족 · 포노사피엔스</div>
+          <div class="concept-subtitle">새로운 사회 현상</div>
+        </div>
+        <div class="concept-chevron">›</div>
+      </div>
+      <div class="concept-body">
+        <div class="concept-desc"><strong>스몸비족(Smombie)</strong>은 스마트폰+좀비의 합성어로, 화면을 보며 걷는 사람을 뜻합니다. <strong>포노사피엔스(Phono Sapiens)</strong>는 스마트폰을 신체 일부처럼 사용하는 현대인을 가리키는 신조어입니다.</div>
+        <div><span class="concept-tag tag-warning">보행 안전 위험</span><span class="concept-tag tag-info">신조어</span></div>
+        <div class="info-box">💡 걸을 때는 반드시 스마트폰을 주머니에 넣어 안전사고를 예방하세요.</div>
+      </div>
+    </div>
+
+    <div class="concept-section">
+      <div class="concept-header" onclick="toggleConcept(this)">
+        <div class="concept-icon">🤝</div>
+        <div class="concept-header-text">
+          <div class="concept-title">디지털 고립증후군</div>
+          <div class="concept-subtitle">온라인 소통이 더 편한 상태</div>
+        </div>
+        <div class="concept-chevron">›</div>
+      </div>
+      <div class="concept-body">
+        <div class="concept-desc">스마트폰으로 소통하는 것이 직접 만나는 것보다 더 편하게 느껴지는 상태입니다. 심해지면 <strong>대인관계 및 사회생활이 어려워지고</strong> 남과 교감하는 능력이 떨어집니다.</div>
+        <div><span class="concept-tag tag-danger">사회성 저하</span><span class="concept-tag tag-danger">대인 기피</span><span class="concept-tag tag-warning">공감 능력 감소</span></div>
+        <div class="info-box">💡 하루 한 번 스마트폰 없이 친구나 가족과 대화하는 시간을 가져보세요.</div>
+      </div>
+    </div>
+
+    <!-- 예방 요약 -->
+    <div class="card" style="margin-top:0.25rem;">
+      <div class="section-title" style="margin-bottom:0.75rem;">💚 과의존 예방 핵심 원칙</div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <div style="display:flex; gap:8px; align-items:flex-start;">
+          <span style="font-size:16px;">⏱️</span>
+          <div class="muted" style="font-size:13px; line-height:1.5;"><strong style="color:var(--text-primary);">사용 시간 관리</strong> — 하루 사용량을 기록하고, 알림으로 시간을 확인해요.</div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:flex-start;">
+          <span style="font-size:16px;">🚫</span>
+          <div class="muted" style="font-size:13px; line-height:1.5;"><strong style="color:var(--text-primary);">금지 구역 설정</strong> — 식탁, 침실, 수업 중에는 스마트폰을 멀리 두어요.</div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:flex-start;">
+          <span style="font-size:16px;">🏃</span>
+          <div class="muted" style="font-size:13px; line-height:1.5;"><strong style="color:var(--text-primary);">대체 활동 찾기</strong> — 운동, 독서, 예술 활동 등 오프라인 취미를 만들어요.</div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:flex-start;">
+          <span style="font-size:16px;">💬</span>
+          <div class="muted" style="font-size:13px; line-height:1.5;"><strong style="color:var(--text-primary);">도움 요청하기</strong> — 혼자 해결이 어렵다면 스마트쉼센터(1599-0075)에 상담하세요.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ======================== QUIZ SCREEN ======================== -->
+  <div id="screen-quiz" class="screen">
+    <div id="quiz-playing">
+      <div class="card">
+        <div class="muted" id="q-counter">문제 1 / 15</div>
+        <div class="progress-bar"><div class="progress-fill" id="q-progress" style="width:6.6%"></div></div>
+      </div>
+      <div class="card">
+        <div class="hint-box">
+          <div class="hint-text" id="q-hint"></div>
+        </div>
+        <div class="consonants" id="q-consonants"></div>
+        <input class="answer-input" id="q-input" type="text" placeholder="정답을 입력하세요"
+               onkeydown="if(event.key==='Enter') submitQuiz()" />
+        <div id="q-feedback" style="display:none; margin-bottom:0.5rem;">
+          <span class="result-badge" id="q-badge"></span>
+          <div class="answer-reveal" id="q-reveal"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" onclick="skipQuiz()">건너뛰기</button>
+          <button class="btn primary" id="q-action-btn" onclick="submitQuiz()">확인</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="quiz-done" style="display:none;">
+      <div class="card" style="text-align:center;">
+        <div class="score-circle">
+          <div class="score-num" id="final-score">0</div>
+          <div class="score-total">/ 15</div>
+        </div>
+        <div class="section-title" id="final-msg" style="margin-bottom:0.25rem;"></div>
+        <div class="muted" id="final-sub" style="margin-bottom:1rem;"></div>
+        <button class="btn primary full" onclick="restartQuiz()">다시 풀기</button>
+      </div>
+      <div id="wrong-list"></div>
+    </div>
+  </div>
+
+  <!-- ======================== DIAGNOSIS SCREEN ======================== -->
+  <div id="screen-diag" class="screen">
+    <div id="diag-playing">
+      <div class="card">
+        <div class="muted" id="diag-counter">질문 1 / 8</div>
+        <div class="progress-bar"><div class="progress-fill" id="diag-progress" style="width:12.5%"></div></div>
+      </div>
+      <div class="card">
+        <div class="diag-q" id="diag-q-text"></div>
+        <div class="diag-btns">
+          <button class="diag-btn yes-btn" onclick="answerDiag(true)">예</button>
+          <button class="diag-btn no-btn" onclick="answerDiag(false)">아니요</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="diag-done" style="display:none;">
+      <div class="card">
+        <div class="diag-result-card" id="diag-result-card">
+          <div style="font-size:42px; margin-bottom:0.5rem;" id="diag-emoji"></div>
+          <div class="diag-result-title" id="diag-result-title"></div>
+          <div class="diag-result-desc" id="diag-result-desc"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-title" style="margin-bottom:0.75rem;">예방 실천 방법</div>
+        <div id="tips-list"></div>
+      </div>
+      <button class="btn primary full" style="margin-bottom:1rem;" onclick="restartDiag()">다시 진단하기</button>
+    </div>
+  </div>
+
+  <!-- ======================== STROOP SCREEN ======================== -->
+  <div id="screen-stroop" class="screen">
+    <div id="stroop-ready">
+      <div class="card" style="text-align:center; padding: 2rem 1.25rem;">
+        <div style="font-size:48px; margin-bottom:0.75rem;">🧠</div>
+        <div class="section-title" style="margin-bottom:0.75rem;">스트룹 테스트</div>
+        <div class="muted" style="margin-bottom:0.5rem;">글자의 뜻이 아닌 <strong style="color:var(--text-primary);">글자 색깔</strong>을 선택하는 테스트입니다.</div>
+        <div class="muted" style="margin-bottom:0.5rem;">전두엽 억제 기능을 측정합니다.</div>
+        <div class="muted" style="margin-bottom:1.5rem;">30초 안에 아래 색깔 버튼으로 정답을 맞히세요!</div>
+        <div style="background:var(--surface-1); border-radius: var(--radius); padding: 1rem; margin-bottom:1.25rem;">
+          <div class="muted" style="font-size:12px; margin-bottom:6px;">예시 — 이 글자의 색깔은?</div>
+          <div style="font-size:32px; font-weight:500; color:#e24b4a;">파랑</div>
+          <div class="muted" style="font-size:12px; margin-top:6px;">정답: 빨강 (글자 색깔)</div>
+        </div>
+        <button class="btn primary full" onclick="startStroop()">시작하기</button>
+      </div>
+    </div>
+
+    <div id="stroop-playing" style="display:none;">
+      <div class="card">
+        <div class="timer-row">
+          <div>
+            <div class="muted" style="font-size:11px; margin-bottom:2px;">남은 시간</div>
+            <div class="timer-display" id="stroop-timer">30</div>
+          </div>
+          <div style="text-align:center;">
+            <div class="muted" style="font-size:11px; margin-bottom:2px;">정답</div>
+            <div style="font-size:28px; font-weight:500; color:var(--text-success);" id="stroop-correct">0</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="muted" style="font-size:11px; margin-bottom:2px;">오답</div>
+            <div style="font-size:28px; font-weight:500; color:var(--text-danger);" id="stroop-wrong-count">0</div>
+          </div>
+        </div>
+        <div style="text-align:center; margin: 1.25rem 0;">
+          <div class="muted" style="font-size:13px; margin-bottom:0.5rem;">이 글자의 색깔은?</div>
+          <div id="stroop-word" style="font-size:52px; font-weight:500; line-height:1.2;"></div>
+        </div>
+        <div class="color-btns">
+          <button class="color-btn" style="background:#e24b4a;" onclick="answerStroop('빨강')">빨강</button>
+          <button class="color-btn" style="background:#378add;" onclick="answerStroop('파랑')">파랑</button>
+          <button class="color-btn" style="background:#639922;" onclick="answerStroop('초록')">초록</button>
+          <button class="color-btn" style="background:#efc400; color:#412402;" onclick="answerStroop('노랑')">노랑</button>
+          <button class="color-btn" style="background:#3a3a38;" onclick="answerStroop('검정')">검정</button>
+          <button class="color-btn" style="background:#7f77dd;" onclick="answerStroop('보라')">보라</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="stroop-done" style="display:none;">
+      <div class="card" style="text-align:center; padding: 2rem 1.25rem;">
+        <div style="font-size:48px; margin-bottom:0.75rem;" id="stroop-emoji-result"></div>
+        <div class="section-title" id="stroop-result-title" style="margin-bottom:0.5rem;"></div>
+        <div class="muted" id="stroop-result-desc" style="margin-bottom:1.5rem;"></div>
+        <div class="stroop-stats">
+          <div class="stroop-stat">
+            <div class="stroop-stat-num" style="color:var(--text-success);" id="stroop-final-score"></div>
+            <div class="stroop-stat-label">정답</div>
+          </div>
+          <div class="stroop-stat">
+            <div class="stroop-stat-num" style="color:var(--text-danger);" id="stroop-final-wrong"></div>
+            <div class="stroop-stat-label">오답</div>
+          </div>
+        </div>
+        <button class="btn primary full" onclick="restartStroop()">다시 하기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ======================== DATA ========================
+const quizData = [
+  { hint: "스마트폰을 신체 일부처럼 사용하는 인류. 폰 없이 생활이 힘들어지는 사람이 늘며 나타난 용어", consonants: "ㅍ ㄴ ㅅ ㅍ ㅇ ㅅ", answer: "포노사피엔스" },
+  { hint: "스마트폰 화면을 보느라 고개를 숙이고 걷는 사람을 넋 빠진 시체 걸음걸이에 빗대어 일컫는 말", consonants: "ㅅ ㅁ ㅂ ㅈ", answer: "스몸비족" },
+  { hint: "휴대전화가 없을 때 초조해하거나 불안감, 공포감을 느끼는 증상", consonants: "ㄴ ㅁ ㅍ ㅂ ㅇ", answer: "노모포비아" },
+  { hint: "전화 통화를 할 때 두려움과 불안감을 느끼는 증상", consonants: "ㅋ ㅍ ㅂ ㅇ", answer: "콜포비아" },
+  { hint: "스마트폰 불빛으로 수면유도 호르몬(멜라토닌) 분비를 억제하여 수면 장애를 유발하는 빛", consonants: "ㅂ ㄹ ㄹ ㅇ ㅌ", answer: "블루라이트" },
+  { hint: "손목 수근관이 좁아져 신경이 인대에 눌리면서 손저림과 일시적 마비를 일으키는 증후군", consonants: "ㅅ ㅁ ㅌ ㄴ ㅈ ㅎ ㄱ", answer: "손목터널증후군" },
+  { hint: "빠르고 강한 정보에만 익숙해지고, 현실의 느리고 약한 자극에 반응을 안 하게 되는 뇌", consonants: "ㅍ ㅋ ㅂ ㄹ ㅇ", answer: "팝콘브레인" },
+  { hint: "고개가 앞으로 빠질수록 목뼈에 무게가 실려 두통, 허리통증을 유발하는 증후군", consonants: "ㄱ ㅂ ㅁ ㅈ ㅎ ㄱ", answer: "거북목증후군" },
+  { hint: "엄지손가락을 쉬지 않고 사용하면서 나타나는 손가락 관절 질환 (방아쇠수지증후군)", consonants: "ㅇ ㅈ ㅈ ㅎ ㄱ", answer: "엄지족증후군" },
+  { hint: "눈 깜박임 횟수가 줄어들어 뻑뻑하고 시력의 질을 떨어뜨려 침침하게 보이는 현상", consonants: "ㅇ ㄱ ㄱ ㅈ ㅈ", answer: "안구건조증" },
+  { hint: "스마트폰 의존도가 높아지면 기억력이나 계산 능력이 크게 떨어지는 증상", consonants: "ㄷ ㅈ ㅌ ㅊ ㄱ", answer: "디지털치매" },
+  { hint: "스마트폰으로 소통하는 것이 직접 만나는 것보다 편하게 느껴 대인관계가 어려워지는 현상", consonants: "ㄷ ㅈ ㅌ ㄱ ㄹ ㅈ ㅎ ㄱ", answer: "디지털고립증후군" },
+  { hint: "전화나 문자가 오지도 않았는데 진동을 느끼는 것", consonants: "ㅇ ㄹ ㅈ ㄷ ㅈ ㅎ ㄱ", answer: "유령진동증후군" },
+  { hint: "충동 조절 기능을 담당하는 전두엽 기능이 저하되는 것", consonants: "ㅈ ㄷ ㅇ ㄱ ㄴ ㅈ ㅎ", answer: "전두엽기능저하" },
+  { hint: "소음에 오랜 기간 노출되어 소리를 잘 들을 수 없는 상태. 고혈압 등 질병의 원인", consonants: "ㅅ ㅇ ㅅ ㄴ ㅊ", answer: "소음성난청" },
+];
+
+const diagQuestions = [
+  "스마트폰 문제로 가족들과 많이 싸운다.",
+  "스마트폰을 하는데 건드려도 짜증을 내지 않는다.",
+  "스마트폰을 사용하면서 알게 된 욕설이 많다.",
+  "밤새워서 스마트폰을 사용하지는 않는다.",
+  "나는 온종일 스마트폰을 사용하는 것이 좋다.",
+  "스마트폰으로 자주 결제한다.",
+  "스마트폰 사용으로 성적이 떨어졌다.",
+  "스마트폰 없는 일상은 상상할 수 없다.",
+];
+const riskQuestions = [0, 2, 4, 5, 6, 7];
+
+// ======================== QUIZ STATE ========================
+let qIdx = 0, score = 0, wrongItems = [], answered = false;
+
+function loadQuiz() {
+  const q = quizData[qIdx];
+  document.getElementById('q-counter').textContent = `문제 ${qIdx + 1} / ${quizData.length}`;
+  document.getElementById('q-progress').style.width = ((qIdx + 1) / quizData.length * 100) + '%';
+  document.getElementById('q-hint').textContent = q.hint;
+  document.getElementById('q-consonants').textContent = q.consonants;
+  document.getElementById('q-input').value = '';
+  document.getElementById('q-input').disabled = false;
+  document.getElementById('q-feedback').style.display = 'none';
+  document.getElementById('q-action-btn').textContent = '확인';
+  document.getElementById('q-action-btn').onclick = submitQuiz;
+  answered = false;
+  setTimeout(() => document.getElementById('q-input').focus(), 100);
+}
+
+function submitQuiz() {
+  if (answered) { nextQuiz(); return; }
+  const q = quizData[qIdx];
+  const val = document.getElementById('q-input').value.trim();
+  const correct = val === q.answer;
+  if (correct) score++;
+  else wrongItems.push({ hint: q.hint, answer: q.answer, userAnswer: val });
+  document.getElementById('q-feedback').style.display = 'block';
+  document.getElementById('q-badge').textContent = correct ? '정답! ✓' : '오답 ✗';
+  document.getElementById('q-badge').className = 'result-badge ' + (correct ? 'correct' : 'wrong');
+  document.getElementById('q-reveal').textContent = '정답: ' + q.answer;
+  document.getElementById('q-action-btn').textContent = qIdx < quizData.length - 1 ? '다음 문제 →' : '결과 보기';
+  document.getElementById('q-action-btn').onclick = nextQuiz;
+  document.getElementById('q-input').disabled = true;
+  answered = true;
+}
+
+function skipQuiz() {
+  wrongItems.push({ hint: quizData[qIdx].hint, answer: quizData[qIdx].answer, userAnswer: '(건너뜀)' });
+  nextQuiz();
+}
+
+function nextQuiz() {
+  qIdx++;
+  if (qIdx >= quizData.length) { showQuizResult(); return; }
+  loadQuiz();
+}
+
+function showQuizResult() {
+  document.getElementById('quiz-playing').style.display = 'none';
+  document.getElementById('quiz-done').style.display = 'block';
+  document.getElementById('final-score').textContent = score;
+  const pct = score / quizData.length;
+  if (pct >= 0.8) {
+    document.getElementById('final-msg').textContent = '훌륭해요! 🎉';
+    document.getElementById('final-sub').textContent = '디지털 과의존 용어를 잘 알고 있네요!';
+  } else if (pct >= 0.5) {
+    document.getElementById('final-msg').textContent = '잘 했어요! 👍';
+    document.getElementById('final-sub').textContent = '틀린 문제를 다시 확인해보세요.';
+  } else {
+    document.getElementById('final-msg').textContent = '더 공부해봐요 📚';
+    document.getElementById('final-sub').textContent = '참고 영상을 다시 보고 도전해봐요!';
+  }
+  if (wrongItems.length > 0) {
+    let html = '<div class="section-title" style="margin: 0.75rem 0 0.5rem;">틀린 문제 복습</div>';
+    wrongItems.forEach(w => {
+      html += `<div class="card" style="margin-bottom:0.5rem;">
+        <div class="muted" style="font-size:12px; margin-bottom:4px;">${w.hint}</div>
+        <div style="font-size:13px; color:var(--text-danger); margin-bottom:2px;">내 답: ${w.userAnswer || '없음'}</div>
+        <div style="font-size:14px; font-weight:500; color:var(--text-success);">정답: ${w.answer}</div>
+      </div>`;
+    });
+    document.getElementById('wrong-list').innerHTML = html;
+  }
+}
+
+function restartQuiz() {
+  qIdx = 0; score = 0; wrongItems = [];
+  document.getElementById('quiz-playing').style.display = 'block';
+  document.getElementById('quiz-done').style.display = 'none';
+  document.getElementById('wrong-list').innerHTML = '';
+  loadQuiz();
+}
+
+// ======================== DIAGNOSIS STATE ========================
+let diagIdx = 0, yesCount = 0;
+
+function loadDiag() {
+  document.getElementById('diag-counter').textContent = `질문 ${diagIdx + 1} / ${diagQuestions.length}`;
+  document.getElementById('diag-progress').style.width = ((diagIdx + 1) / diagQuestions.length * 100) + '%';
+  document.getElementById('diag-q-text').textContent = diagQuestions[diagIdx];
+}
+
+function answerDiag(isYes) {
+  if (riskQuestions.includes(diagIdx) && isYes) yesCount++;
+  diagIdx++;
+  if (diagIdx >= diagQuestions.length) { showDiagResult(); return; }
+  loadDiag();
+}
+
+function showDiagResult() {
+  document.getElementById('diag-playing').style.display = 'none';
+  document.getElementById('diag-done').style.display = 'block';
+  const card = document.getElementById('diag-result-card');
+  let cls, emoji, title, desc, tips;
+  if (yesCount <= 1) {
+    cls = 'safe'; emoji = '😊'; title = '안전 사용자';
+    desc = '스마트폰을 건강하게 사용하고 있어요! 지금처럼 균형 있게 사용하세요.';
+    tips = ['사용 시간을 주기적으로 확인하는 습관을 유지하세요.', '오프라인 취미 활동을 꾸준히 즐겨요.', '취침 1시간 전에는 스마트폰을 멀리 두세요.'];
+  } else if (yesCount <= 3) {
+    cls = 'warning'; emoji = '⚠️'; title = '주의 단계';
+    desc = '스마트폰 사용 습관에 주의가 필요해요. 조금씩 개선해 보세요.';
+    tips = ['하루 스마트폰 사용 시간을 기록해 보세요.', '식사·공부 시간에는 스마트폰을 멀리 두세요.', '하루 30분 스마트폰 없는 시간을 만들어 보세요.'];
+  } else {
+    cls = 'danger'; emoji = '🚨'; title = '위험 단계';
+    desc = '스마트폰 과의존 위험이 높아요. 지금 바로 사용 습관을 바꾸어야 해요!';
+    tips = ['스마트쉼센터(www.iapc.or.kr)에 상담을 요청해 보세요.', '앱 사용 시간 제한 기능을 활성화하세요.', '가족이나 선생님과 함께 스마트폰 사용 규칙을 정해 보세요.'];
+  }
+  card.className = 'diag-result-card ' + cls;
+  document.getElementById('diag-emoji').textContent = emoji;
+  document.getElementById('diag-result-title').textContent = title;
+  document.getElementById('diag-result-desc').textContent = desc;
+  let thtml = '';
+  tips.forEach((t, i) => {
+    thtml += `<div style="display:flex; gap:8px; margin-bottom:0.6rem; align-items:flex-start;">
+      <div style="min-width:22px; height:22px; border-radius:50%; background:var(--bg-accent); color:var(--text-accent); font-size:11px; font-weight:500; display:flex; align-items:center; justify-content:center;">${i + 1}</div>
+      <div class="muted" style="font-size:13px; line-height:1.5;">${t}</div>
+    </div>`;
+  });
+  document.getElementById('tips-list').innerHTML = thtml;
+}
+
+function restartDiag() {
+  diagIdx = 0; yesCount = 0;
+  document.getElementById('diag-playing').style.display = 'block';
+  document.getElementById('diag-done').style.display = 'none';
+  loadDiag();
+}
+
+// ======================== STROOP STATE ========================
+let stroopTimer, stroopSec, stroopRight, stroopWrong, stroopRunning;
+const colors = ['빨강', '파랑', '초록', '노랑', '검정', '보라'];
+const colorMap = { '빨강': '#e24b4a', '파랑': '#378add', '초록': '#639922', '노랑': '#efc400', '검정': '#3a3a38', '보라': '#7f77dd' };
+let currentColor;
+
+function startStroop() {
+  document.getElementById('stroop-ready').style.display = 'none';
+  document.getElementById('stroop-playing').style.display = 'block';
+  stroopSec = 30; stroopRight = 0; stroopWrong = 0; stroopRunning = true;
+  updateStroopCounters();
+  nextStroopWord();
+  stroopTimer = setInterval(() => {
+    stroopSec--;
+    document.getElementById('stroop-timer').textContent = stroopSec;
+    if (stroopSec <= 0) { clearInterval(stroopTimer); showStroopResult(); }
+  }, 1000);
+}
+
+function nextStroopWord() {
+  const word = colors[Math.floor(Math.random() * colors.length)];
+  currentColor = colors[Math.floor(Math.random() * colors.length)];
+  const el = document.getElementById('stroop-word');
+  el.textContent = word;
+  el.style.color = colorMap[currentColor];
+}
+
+function answerStroop(chosen) {
+  if (!stroopRunning) return;
+  if (chosen === currentColor) stroopRight++;
+  else stroopWrong++;
+  updateStroopCounters();
+  nextStroopWord();
+}
+
+function updateStroopCounters() {
+  document.getElementById('stroop-correct').textContent = stroopRight;
+  document.getElementById('stroop-wrong-count').textContent = stroopWrong;
+}
+
+function showStroopResult() {
+  stroopRunning = false;
+  document.getElementById('stroop-playing').style.display = 'none';
+  document.getElementById('stroop-done').style.display = 'block';
+  document.getElementById('stroop-final-score').textContent = stroopRight;
+  document.getElementById('stroop-final-wrong').textContent = stroopWrong;
+  let emoji, title, desc;
+  if (stroopRight >= 20) {
+    emoji = '🧠'; title = '전두엽 건강!';
+    desc = '전두엽 억제 기능이 매우 뛰어나요. 집중력이 아주 좋습니다!';
+  } else if (stroopRight >= 12) {
+    emoji = '👍'; title = '보통 수준';
+    desc = '전두엽 기능이 보통 수준이에요. 스마트폰을 적절히 사용하세요.';
+  } else {
+    emoji = '😟'; title = '주의 필요';
+    desc = '스마트폰 과사용으로 전두엽 기능이 저하되었을 수 있어요. 디지털 휴식이 필요합니다!';
+  }
+  document.getElementById('stroop-emoji-result').textContent = emoji;
+  document.getElementById('stroop-result-title').textContent = title;
+  document.getElementById('stroop-result-desc').textContent = desc;
+}
+
+function restartStroop() {
+  clearInterval(stroopTimer);
+  document.getElementById('stroop-ready').style.display = 'block';
+  document.getElementById('stroop-done').style.display = 'none';
+}
+
+// ======================== CONCEPT ACCORDION ========================
+function toggleConcept(header) {
+  const body = header.nextElementSibling;
+  const isOpen = body.classList.contains('open');
+  header.classList.toggle('open', !isOpen);
+  body.classList.toggle('open', !isOpen);
+}
+
+// ======================== TAB SWITCHING ========================
+function showTab(id, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('screen-' + id).classList.add('active');
+}
+
+// ======================== INIT ========================
+loadQuiz();
+loadDiag();
+</script>
+</body>
+</html>
